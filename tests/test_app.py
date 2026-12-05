@@ -31,6 +31,17 @@ class AnalyzerTests(unittest.TestCase):
             with self.subTest(url=url), self.assertRaises(RuntimeError):
                 python2.build_url(url)
 
+    def test_output_dir_uses_temporary_storage_on_vercel(self):
+        with (
+            tempfile.TemporaryDirectory() as temp_dir,
+            mock.patch.dict(os.environ, {"VERCEL": "1"}, clear=False),
+            mock.patch.object(python2.tempfile, "gettempdir", return_value=temp_dir),
+        ):
+            self.assertEqual(
+                python2.get_output_dir(),
+                os.path.join(temp_dir, "output"),
+            )
+
     def test_get_channel_avatar_prefers_uncropped_youtube_avatar(self):
         data = {
             "thumbnails": [
