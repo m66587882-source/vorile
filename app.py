@@ -17,7 +17,7 @@ from flask import (
 )
 import yt_dlp
 
-from python2 import process_channel
+from python2 import OUTPUT_DIR, process_channel
 
 
 app = Flask(__name__)
@@ -27,7 +27,6 @@ CACHE_TTL_SECONDS = 600
 CACHE_MAX_ITEMS = 32
 analysis_cache = OrderedDict()
 cache_lock = threading.Lock()
-OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 HISTORY_DB = os.path.join(OUTPUT_DIR, "channel_history.sqlite3")
 
 

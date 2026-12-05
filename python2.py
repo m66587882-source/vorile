@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from collections import defaultdict
 from urllib.parse import urlsplit, urlunsplit
 
@@ -13,6 +14,21 @@ import yt_dlp
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
+
+
+def get_output_dir():
+    configured_dir = os.environ.get("OUTPUT_DIR")
+    if configured_dir:
+        return os.path.abspath(configured_dir)
+    base_dir = (
+        tempfile.gettempdir()
+        if os.environ.get("VERCEL")
+        else os.path.dirname(os.path.abspath(__file__))
+    )
+    return os.path.join(base_dir, "output")
+
+
+OUTPUT_DIR = get_output_dir()
 
 
 def format_number(value):
@@ -328,7 +344,7 @@ def safe_name(value):
 
 
 def save_results(title, channel_id, channel_link, subscriber_count, entries, summary):
-    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
+    output_dir = OUTPUT_DIR
     os.makedirs(output_dir, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     base = f"{safe_name(title)}_{stamp}"
@@ -402,7 +418,7 @@ def create_chart(title, monthly):
     axis_views.grid(True, alpha=0.3)
     fig.tight_layout()
 
-    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
+    output_dir = OUTPUT_DIR
     os.makedirs(output_dir, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     chart_path = os.path.join(output_dir, f"{safe_name(title)}_{stamp}.png")
